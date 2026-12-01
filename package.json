@@ -1,0 +1,20 @@
+{
+  "name": "youjiali-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Personal site for youjiali — Go backend, infrastructure, and developer tools.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node src/build.mjs",
+    "dev": "node src/dev.mjs",
+    "preview": "node src/serve.mjs"
+  },
+  "dependencies": {
+    "gray-matter": "^4.0.3",
+    "markdown-it": "^15.0.3",
+    "shiki": "^4.6.0"
+  }
+}
