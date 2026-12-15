@@ -8,7 +8,7 @@ export const site = {
   email: 'hi@youjiali.dev',
   github: 'https://github.com/youjialil',
   locale: 'zh-CN',
-  stack: ['Go', 'Rust', 'TypeScript'],
+  stack: ['Go', 'Rust', 'Node.js'],
   nav: [
     { label: '~/', href: '/', match: 'home' },
     { label: '~/projects', href: '/projects/', match: 'projects' },

@@ -31,6 +31,7 @@ content/
   projects/       # project pages
 docs/
   plan.md         # 建站方案与路线图
+  domain-setup.md # youjiali.dev 接入 Cloudflare Pages 的步骤与原因
 src/
   assets/         # favicon, avatar, OG image and static assets
   scripts/        # client JS
@@ -121,7 +122,6 @@ Open `src/site.config.mjs`:
 
 ## Before launch
 
-- [ ] Replace `youjiali.dev` if the domain changes.
 - [ ] Confirm `github.com/youjialil` is the right account (display name `youjiali`).
 - [ ] Set up `hi@youjiali.dev` with Cloudflare Email Routing.
 - [ ] Run `npm run build` and check every link.

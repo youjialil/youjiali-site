@@ -18,7 +18,9 @@ export function renderHome({ projects, posts }) {
         <p class="out dim">${escapeHtml(site.role)}</p>
       </div>
     </div>
-    <p class="hero-status"><span class="status-badge status-live">${escapeHtml(site.status)}</span></p>
+    <div class="hero-status"><ul class="tag-list" aria-label="技术栈">${site.stack
+      .map((item) => `<li class="status-badge status-live">${escapeHtml(item)}</li>`)
+      .join('')}</ul></div>
     <p class="out hero-tagline">${escapeHtml(home.tagline)}</p>
     <p class="out dim">${escapeHtml(home.description)}</p>
     <nav class="hero-actions" aria-label="联系方式">
