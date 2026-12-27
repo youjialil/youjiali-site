@@ -1,8 +1,8 @@
 ---
 title: site
 slug: site
-status: 待部署
-statusTone: progress
+status: 已上线
+statusTone: live
 summary: 用 Markdown 构建静态站，用 WebGL 表现纸面和湿墨。
 language: Node.js / CSS
 year: 2026
@@ -40,7 +40,7 @@ build.mjs  ──  Markdown → HTML
   public/
      │
      ▼
-Cloudflare Pages
+Cloudflare Workers
 ```
 
 构建期使用三个库：`markdown-it`、`gray-matter`、`shiki`。它们不会进入浏览器。
@@ -52,14 +52,14 @@ Cloudflare Pages
 | 自写模板 | 没有现成插件，分页、标签页要自己写 |
 | 不用 CMS | 写作必须经过 Git，不能在线编辑 |
 | 零客户端框架 | 没有 SPA 路由，页面切换是整页刷新 |
-| 技术印刷长卷 | 替换底图时要重新校准朱红曲线与文字位置 |
+| 杂志跨页 | 桌面双栏与手机单栏需要分别校对排版 |
 
 ## 结果
 
 - 静态 HTML 输出，无数据库、无服务端运行时。
 - 首页用 TWGL 管理光照纹理，关闭脚本仍可打开全部项目。
 - 内容、模板、样式全部在 Git 里，可 diff、可回滚。
-- 部署目标是 Cloudflare Pages，推送即发布；域名接入后上线。
+- 推送主分支后，Cloudflare Workers 自动构建并发布到 [youjiali.dev](https://youjiali.dev/)。
 
 ## 相关文章
 

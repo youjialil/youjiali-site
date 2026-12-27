@@ -13,6 +13,12 @@ const mobileLines = Array.from(
     M-5 ${36 + 2 * i} Q${9 + 2 * i} 52 9 62 C${-4 + 3 * i} 80 ${10 - 2 * i} 78 27 83 C${43 + i * 2} ${100 - 2 * i} ${55 + 3 * i} 99 ${53 + i * 3} 115"/>`,
 ).join('');
 
+// A family of ellipses printed on a common axis, independent of the cover.
+const engraving = Array.from({ length: 92 }, (_, i) => {
+  const t = i / 91;
+  return `<ellipse cx="${(257 + 108 * t).toFixed(2)}" cy="204" rx="243" ry="${(56 + 96 * t).toFixed(2)}" transform="rotate(${(-42 + 62 * t).toFixed(2)} 310 204)"/>`;
+}).join('');
+
 export function renderHome({ projects }) {
   const tech = ['全部'];
   const featured = picks
@@ -32,7 +38,7 @@ export function renderHome({ projects }) {
           if (!tech.includes(s)) tech.push(s);
           return tech.indexOf(s);
         });
-      return `<a class="record${i % 2 ? ' right' : ''}" href="${link(p)}" data-tech="${ids}">
+      return `<a class="record" href="${link(p)}" data-tech="${ids}">
         <i>${String(i + 1).padStart(2, '0')}</i><b>${label(p)}</b>
         <span class="desc">${esc(p.summary)}</span>
         <small>${esc(p.language)}　/　${esc(p.status)}</small><span aria-hidden="true">↗</span>
@@ -52,20 +58,20 @@ ${featured}
 <button hidden id="light" aria-label="动态侧光" data-mode="哑光" title="切换动态侧光"><svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.5" fill="none"><circle cx="16" cy="16" r="8"/><path fill="currentColor" d="M16 8a8 8 0 0 0 0 16Z"/><path d="M16 0v5m0 22v5M0 16h5m22 0h5M5 5l4 4m14 14 4 4M5 27l4-4M23 9l4-4"/></svg></button>
 <a class="archive-link" href="#archive">项目档案 <span> INDEX ↓</span></a>
 </div><section id="archive" aria-labelledby="catalog">
-<svg class="river" aria-hidden="true"></svg>
+<div class="running"><span><b>02</b>　Technical Press　/　Vol. 05</span><span>PROJECT ARCHIVE　<b>03</b></span></div>
 <div class="mast">
-<h2 id="catalog"><em>Index</em>项目档案<output aria-live="polite"></output></h2>
+<h2 id="catalog"><span class="plate-title"><svg aria-hidden="true" viewBox="0 0 620 408" stroke="currentColor" stroke-width="1.22" fill="none">${engraving}</svg><em>Index</em></span>项目档案　<output aria-live="polite"></output></h2>
 <div class="tools" hidden>
 <div class="filters" role="group" aria-label="按技术筛选">${filters}</div>
 <label><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7"/></svg><input type="search" placeholder="搜索项目、技术或关键词" aria-label="搜索项目"></label>
 </div>
 </div>
-<div class="records">${records}</div>
-<div class="empty" hidden>没有匹配的项目。<button>清除筛选</button></div>
+<div class="records">${records}
+<div class="empty" hidden>没有匹配的项目。<button>清除筛选</button></div></div>
 <div class="tail"><nav aria-label="更多链接"><a href="/projects/">全部项目</a><a href="/resume/">简历</a><a href="${esc(site.github)}">GitHub ↗</a><a href="mailto:${esc(site.email)}">Email</a><a href="/rss.xml">RSS</a></nav><a href="#cover">返回封面 ↑</a></div>
 </section>
 </main>
 <dialog aria-label="阅读"><button aria-label="关闭">×</button><div class="reader"></div></dialog>
 <script defer src="/assets/press/twgl.min.js"></script>
-<script defer src="/assets/press/press.js?v=2"></script>`;
+<script defer src="/assets/press/press.js?v=3"></script>`;
 }
