@@ -67,5 +67,5 @@ ${featured}
 </main>
 <dialog aria-label="阅读"><button aria-label="关闭">×</button><div class="reader"></div></dialog>
 <script defer src="/assets/press/twgl.min.js"></script>
-<script defer src="/assets/press/press.js"></script>`;
+<script defer src="/assets/press/press.js?v=2"></script>`;
 }

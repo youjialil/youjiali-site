@@ -44,11 +44,30 @@
   const narrow = matchMedia(
     '(max-aspect-ratio:4/5),(max-width:680px) and (orientation:portrait)',
   );
-  // X coordinates at the bottom of the original 1585 px plate.
+  // Centrelines on the 1585×992 plate, measured at y = 961.5, 971.5 and
+  // 981.5. Blend over these 20 rows instead of splicing at a single pixel.
   const exits = [
-    621, 649, 680, 711, 745, 782, 821, 858, 900, 948, 1003, 1072, 1139, 1220,
-    1313, 1396, 1468, 1537,
+    [636, 631.6, 626.6],
+    [659.4, 657.3, 653.9],
+    [686, 685.2, 683.3],
+    [712.8, 713.3, 712.8],
+    [740.8, 743, 744.7],
+    [771, 775.4, 779.3],
+    [802.6, 809.4, 815.5],
+    [832, 841.1, 850],
+    [865.7, 877.7, 889],
+    [901.5, 917.2, 932.4],
+    [940.9, 961.6, 983.2],
+    [983.8, 1014, 1043.5],
+    [1033.3, 1070.8, 1107.4],
+    [1090.9, 1141.5, 1187.5],
+    [1176.1, 1236.7, 1280.1],
+    [1286.8, 1334.6, 1369.1],
+    [1382.7, 1418.4, 1445.5],
+    [1463.7, 1492.1, 1516],
+    [1532.5, 1556.6, 1577.2],
   ];
+  const cover = document.querySelector('#cover');
   let segments = [],
     pending = 0,
     redraw = 0;
@@ -63,7 +82,7 @@
   }
   function layout() {
     pending = 0;
-    const w = root.clientWidth,
+    const w = root.getBoundingClientRect().width,
       mobile = w <= 800,
       portrait = narrow.matches;
     const ports = rows
@@ -75,12 +94,39 @@
       }));
     const height = root.offsetHeight;
     const shoulder = root.querySelector('.mast').offsetHeight;
-    const count = portrait ? 10 : exits.length;
+    const count = portrait ? 10 : exits.length - 1;
+    const sx = w / 1585;
+    const sy = cover.getBoundingClientRect().height / 992;
+    const threads = Array.from({ length: count }, (_, i) => {
+      if (portrait) {
+        // The last phone control point sits 2 units right and 16 above.
+        return {
+          start: `M${w * (0.53 + 0.03 * i)} 0`,
+          x: w * (0.53 + 0.03 * i),
+          y: 0,
+          slope: -2 / 16,
+        };
+      }
+      const [a, b, c] = exits[i];
+      const mid = 2 * b - 0.5 * (a + c);
+      return {
+        start: `M${a * sx} ${-30.5 * sy} Q${mid * sx} ${-20.5 * sy} ${c * sx} ${-10.5 * sy}`,
+        x: c * sx,
+        y: -10.5 * sy,
+        slope: ((c - mid) * sx) / (10 * sy),
+      };
+    });
     svg.replaceChildren();
     segments = [];
+    if (!portrait) {
+      const [a, b, c] = exits.at(-1);
+      node('path', {
+        d: `M${a * sx} ${-30.5 * sy} Q${(2 * b - 0.5 * (a + c)) * sx} ${-20.5 * sy} ${c * sx} ${-10.5 * sy} l${25 * sx} ${13 * sy}`,
+      });
+    }
     function bundle(from, to, curve) {
       const lines = Array.from({ length: count }, (_, i) =>
-        node('path', { opacity: 0.82 + 0.17 * Math.sin(i * 2) }),
+        node('path', { opacity: 0.76 + 0.06 * Math.sin(i * 2) }),
       );
       segments.push({
         from,
@@ -94,15 +140,20 @@
     }
     const first = ports[0] || { x: w * 0.8, y: height };
     bundle(0, first.y, (i, n, p) => {
-      const x = w * (portrait ? 0.53 + i * 0.03 : exits[i] / 1585);
+      const thread = threads[i];
       const swing = w * (mobile ? 0.94 : 0.72) + n * w * (0.09 + 0.28 * p);
       const k = mobile ? shoulder * 0.73 : shoulder * 0.5;
       const y = mobile ? shoulder * 0.86 : shoulder * 0.75;
-      const bend = x + (portrait ? -0.02 : n * 0.09) * w;
+      // Keep the entry tangent fixed while the scroll-dependent fan opens.
+      const reach = Math.min(
+        k * 0.42,
+        (w * 0.105) / Math.max(0.1, Math.abs(thread.slope)),
+      );
+      const bend = thread.x + thread.slope * reach;
       const approach = mobile
         ? shoulder * (0.79 + 0.12 * n)
         : y + (first.y - y) * (0.07 + 0.36 * (n + 0.5));
-      return `M${x} 0 C${bend} ${k * 0.5} ${swing} ${k * 0.4} ${swing} ${k}
+      return `${thread.start} C${bend} ${thread.y + reach} ${swing} ${k * 0.4} ${swing} ${k}
               C${swing} ${y} ${first.x} ${approach} ${first.x} ${first.y}`;
     });
     ports.forEach(({ x, y }, j) => {
@@ -128,6 +179,7 @@
       });
     });
     paint(true);
+    document.body.classList.toggle('joined', !portrait);
   }
   function paint(all) {
     redraw = 0;
@@ -150,7 +202,9 @@
     },
     { passive: true },
   );
-  new ResizeObserver(requestLayout).observe(root);
+  const resize = new ResizeObserver(requestLayout);
+  resize.observe(root);
+  resize.observe(cover);
   narrow.onchange = requestLayout;
   reduced.addEventListener('change', requestLayout);
   update();
@@ -164,7 +218,7 @@ function paperGrain(plate) {
   for (const x of [1, -1])
     for (const y of [1, -1]) {
       ctx.setTransform(x, 0, 0, y, x < 0 ? 640 : 0, y < 0 ? 398 : 0);
-      ctx.drawImage(plate, 12, 810, 200, 170, 0, 0, 320, 199);
+      ctx.drawImage(plate, 16, 784, 200, 170, 0, 0, 320, 199);
     }
   document.body.style.setProperty(
     '--grain',

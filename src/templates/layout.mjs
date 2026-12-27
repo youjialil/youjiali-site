@@ -73,7 +73,7 @@ export function layout({
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="alternate" type="application/rss+xml" title="${escapeHtml(site.name)} RSS" href="/rss.xml">
-  <link rel="stylesheet" href="/assets/${isPress ? 'press/press' : 'main'}.css">
+  <link rel="stylesheet" href="/assets/${isPress ? 'press/press.css?v=2' : 'main.css'}">
   ${articleMeta}
   ${jsonLdScript}
 </head>

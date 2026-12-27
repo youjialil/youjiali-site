@@ -14,8 +14,9 @@ body {
 }
 #cover {
   position: relative;
-  width: min(100%, 1800px);
-  height: clamp(min(52vw, 936px), 100svh, min(70vw, 1260px));
+  width: 100%;
+  height: clamp(52vw, 100svh, 70vw);
+  z-index: 1;
   container-type: inline-size;
   overflow: hidden;
 }
@@ -23,6 +24,9 @@ body {
   margin: 0;
   position: absolute;
   inset: 0;
+}
+.joined #cover h1 {
+  mask-image: linear-gradient(black 97%, transparent 99%);
 }
 #cover img,
 canvas {
@@ -343,12 +347,13 @@ body {
 }
 #archive {
   position: relative;
-  width: min(100%, 1800px);
+  width: 100%;
   isolation: isolate;
   container-type: inline-size;
-  overflow: hidden;
+  clip-path: inset(-6vw 0 0);
 }
 .river {
+  overflow: visible;
   position: absolute;
   inset: 0;
   width: 100%;
