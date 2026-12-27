@@ -3,10 +3,9 @@ title: site
 slug: site
 status: 待部署
 statusTone: progress
-summary: 无框架静态站：Markdown 构建、终端视觉。
+summary: 用 Markdown 构建静态站，用 WebGL 表现纸面和湿墨。
 language: Node.js / CSS
 year: 2026
-metric: 11 路由 · 126 B client JS
 order: 3
 updated: 2026-12-01
 ---
@@ -24,7 +23,7 @@ updated: 2026-12-01
 ## 约束
 
 - 不用前端框架。
-- 客户端 JS 只做打印。
+- 脚本负责首页动效、搜索、阅读窗和简历打印。
 - 不引入 Web Font。
 - 页面在禁用 JS 后仍可读。
 - 站点本身要能作为项目展示。
@@ -53,12 +52,12 @@ Cloudflare Pages
 | 自写模板 | 没有现成插件，分页、标签页要自己写 |
 | 不用 CMS | 写作必须经过 Git，不能在线编辑 |
 | 零客户端框架 | 没有 SPA 路由，页面切换是整页刷新 |
-| 终端视觉 | 需要克制，否则容易变成玩具 |
+| 技术印刷长卷 | 替换底图时要重新校准朱红曲线与文字位置 |
 
 ## 结果
 
 - 静态 HTML 输出，无数据库、无服务端运行时。
-- 客户端 JS 只有一个文件，负责打印。
+- 首页用 TWGL 管理光照纹理，关闭脚本仍可打开全部项目。
 - 内容、模板、样式全部在 Git 里，可 diff、可回滚。
 - 部署目标是 Cloudflare Pages，推送即发布；域名接入后上线。
 

@@ -24,6 +24,7 @@ export function layout({
   noindex = false,
   structuredData = null,
 }) {
+  const isPress = current === 'home';
   const canonical = absoluteUrl(path);
   const ogImage = absoluteUrl('/assets/og.png');
   const ogImageAlt = `${site.name} — ${site.role}`;
@@ -67,18 +68,18 @@ export function layout({
   <meta name="twitter:description" content="${escapeHtml(description)}">
   <meta name="twitter:image" content="${escapeHtml(ogImage)}">
   <meta name="twitter:image:alt" content="${escapeHtml(ogImageAlt)}">
-  <meta name="theme-color" content="#eef0ec">
+  <meta name="theme-color" content="${isPress ? '#f9f1e6' : '#eef0ec'}">
   ${noindex ? '<meta name="robots" content="noindex">' : ''}
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="alternate" type="application/rss+xml" title="${escapeHtml(site.name)} RSS" href="/rss.xml">
-  <link rel="stylesheet" href="/assets/main.css">
+  <link rel="stylesheet" href="/assets/${isPress ? 'press/press' : 'main'}.css">
   ${articleMeta}
   ${jsonLdScript}
 </head>
 <body class="${escapeHtml(bodyClass)}" data-page="${escapeHtml(current)}">
   <a class="skip-link" href="#main">跳到正文</a>
-  <div class="ambient" aria-hidden="true"><span class="ambient-grid"></span></div>
+  ${isPress ? body : `<div class="ambient" aria-hidden="true"><span class="ambient-grid"></span></div>
   <div class="page-shell">
     <header class="site-header">
       <nav class="site-nav" aria-label="主导航">${navLinks(current)}</nav>
@@ -93,7 +94,7 @@ export function layout({
       </div>
     </footer>
   </div>
-  <script src="/assets/main.js" defer></script>
+  <script src="/assets/main.js" defer></script>`}
 </body>
 </html>`;
 }
