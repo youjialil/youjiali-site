@@ -4,13 +4,16 @@
 :root {
   --red: #c8210b;
   --paper: #f9f1e6;
+  --hand: "Dancing Script", "Ma Shan Zheng", cursive;
+  --text: system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 body {
   background: var(--paper);
   color: #16110f;
   margin: 0;
   min-height: 100svh;
-  font-family: 'Times New Roman', 'Noto Serif CJK SC', serif;
+  font-family: var(--text);
 }
 #cover {
   position: relative;
@@ -350,7 +353,7 @@ body {
   grid-template-rows: auto 1fr auto;
   min-height: min(100svh, 78vw);
   border-top: 1px solid #43261466;
-  background: linear-gradient(
+  --fold: linear-gradient(
     90deg,
     transparent 46%,
     #45220a08 49%,
@@ -358,7 +361,13 @@ body {
     #fff8 50.08%,
     transparent 52%
   );
-  box-shadow: inset 0 12px 18px -17px #382c1a99;
+  z-index: 2;
+  background: var(--fold), var(--grain, var(--paper));
+  background-color: var(--paper);
+  box-shadow:
+    0 -1px #fff9,
+    0 -4px 10px -4px #40240c40,
+    0 -18px 36px -10px #38200d30;
 }
 .running,
 .tail {
@@ -554,7 +563,7 @@ input {
 @media (max-width: 800px) {
   #archive {
     display: block;
-    background: none;
+    --fold: linear-gradient(transparent, transparent);
     min-height: 0;
   }
   .tail,
@@ -738,3 +747,124 @@ input {
     -webkit-text-fill-color: currentColor;
   }
 }
+/* Leave the cover and archive in normal flow until navigation is ready. */
+html:not(.calendar) :is(#end, a[href="#end"]) {display:none}
+@media screen {
+html.calendar,html.calendar body{margin:0;overflow:hidden;height:100%;overscroll-behavior:none;scroll-behavior:auto}
+.calendar #main {isolation:isolate;position:fixed;inset:0;touch-action:pan-x pinch-zoom;overflow:hidden;background:var(--grain,var(--paper))}
+.calendar #main>section,.calendar #main>#cover{position:absolute;inset:0;width:100%;height:100%;min-height:0;overflow:hidden;margin:0;background-color:var(--paper)}
+#cover{background:var(--grain,var(--paper));z-index:3}
+#archive{z-index:2;grid-template-rows:auto minmax(0,1fr) auto}
+#end{z-index:1;background:var(--grain,var(--paper));container-type:inline-size}
+#main>[inert]{pointer-events:none}
+#curl{position:fixed;inset:0;z-index:10;pointer-events:none}
+#archive .mast{position:relative;top:auto;align-self:center;padding-bottom:2vh}
+#archive .plate-title{height:min(31cqw,43vh)}
+#archive .mast em{font-size:min(17cqw,26vh)}
+#archive .records{height:100%;padding-block:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b32d2070 transparent}
+#archive .record{padding-block:min(2cqw,3.2vh)}
+#archive .record b{font-size:min(5.1cqw,8vh)}
+#archive .record .desc{margin-block:.55em;font-size:clamp(14px,min(1.25cqw,2vh),21px)}
+#archive .record i,#archive .record span:last-child{top:min(2.5cqw,4vh)}
+#archive .tail,#main .running{padding-block:min(1.3em,2vh)}
+#archive .tail a:last-child{color:var(--red)}
+#archive .tail nav a:last-child{color:inherit}
+#end .running{border-bottom:2px solid}
+.endbody,.rim{display:flex;margin:0 3.25%;justify-content:space-between}
+.endbody{align-items:center;height:27%;padding:0 2%}
+#end h2{margin:0;font:700 min(5.5vw,10vh)/1.24 serif;letter-spacing:-.05em}
+#end h2 span,.rim span{color:var(--red)}
+#end p{font-size:clamp(14px,1.3vw,24px);margin:1em 0 0}
+.endbody nav{display:grid;gap:.7em;font:600 clamp(14px,1.45vw,28px) serif}
+.rim{border-top:1px solid #35221699;padding-top:1em;font:600 clamp(11px,1vw,18px) monospace;position:relative;z-index:1}
+#signature{position:absolute;height:57%;width:100%;bottom:-3%;left:0;overflow:visible;mix-blend-mode:multiply;pointer-events:none}
+@media(max-aspect-ratio:4/5),(max-width:680px) and (orientation:portrait){
+ #cover h1{height:36%;top:8%}#cover header{height:8%}#cover .intro{top:38%}
+ /* Keep the type above the curves on shorter portrait screens. */
+ #cover .intro{font-size:min(4.5vw,2.25vh)}
+ #cover .intro small{font-size:min(2.8vw,1.5vh)}
+ #cover .featured{font-size:min(8vw,4vh)}
+ #cover .one{top:55%;font-size:min(10vw,4.8vh)}
+ #cover .two{top:67%}
+ #cover .three{top:79%}
+ #cover .thread{top:36%;height:64%}
+}
+@media(max-width:800px){
+ #main #archive{display:flex;flex-direction:column}
+ #archive .mast{width:100%;padding:0 5% 1vh}
+ #archive .plate-title{height:21vh}
+ #archive .plate-title svg{left:0;width:100%}
+ #archive .mast em{font-size:min(26cqw,15vh)}
+ #archive .mast h2{font-size:min(5.2cqw,3.3vh)}
+ #archive .filters{margin:0}
+ #archive .filters button{min-height:32px;font-size:13px}
+ #archive input{font-size:16px;padding:6px 0}
+ #archive .records{flex:1;min-height:0;width:100%;padding-inline:5%}
+ #archive .record{padding-block:1.6vh}
+ #archive .record b{font-size:min(8cqw,4.7vh)}
+ #archive .record .desc{font-size:14px;line-height:1.55;margin:.35em 0}
+ #archive .record i,#archive .record span:last-child{top:2vh}
+ #archive .tail nav{display:none}
+ #archive .tail,#main .running{padding-block:1.4vh}
+ .endbody{align-items:start;height:34%;flex-direction:column;justify-content:center;gap:3vh}
+ #end h2{font-size:10vw}
+ #signature{height:36%;bottom:3%}
+ .rim,.endbody{margin-inline:5%}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #cover .intro{font-size:3.5vh}
+ #archive .plate-title{height:30vh}
+ #archive .mast em{font-size:17vh}
+ #archive .filters{margin:0}
+ #archive .filters button{min-height:26px}
+ #archive .running,#archive .tail{padding-block:5px}
+ #main #archive{display:grid}
+ #archive .mast{align-self:center}
+ #archive .tail nav{display:none}
+ .endbody nav{gap:.2em}
+ #signature{height:52%}
+}
+@media(max-width:800px){#archive .record:first-child{border-top:0}#cover .thread{height:64%}}
+/* The last sheet lifts off a solid backing, never onto a fourth page. */
+#main.resisting{background:linear-gradient(#493a2e,#30251e),var(--grain,var(--paper));background-blend-mode:multiply}
+#main.resisting #end{clip-path:inset(0 0 54% 0)}
+.calendar #cover img:not([data-written]){visibility:hidden}
+}
+@media print {
+  #main > * {visibility:visible!important;opacity:1!important;clip-path:none!important}
+  #end, a[href="#end"] {display:none}
+}
+/* Keep the same type hierarchy in the page-turn SVG snapshots. */
+#main, .reader, #archive input, #light::after, .endbody nav {
+  font-family: var(--text);
+}
+#cover .intro {font-weight:400}
+#cover :is(strong,.intro b,.featured), #archive :is(.mast h2,.mast em,.record b),
+#end h2, #letters, .reader h1 {
+  font-family: var(--hand);
+  font-style: normal;
+  font-synthesis: none;
+  letter-spacing: normal;
+}
+#cover .featured i, .record i {
+  font-family: "Times New Roman", serif;
+  font-style: normal;
+}
+#cover .featured::after {font-family:serif}
+#cover header span, #main :is(small,.filters button,output,.running,.tail,.rim,.archive-link),
+.reader :is(code,pre,dt,.tags) {
+  font-family: var(--mono);
+}
+#cover header span {font-size:min(1.35cqw,22px)}
+#archive .desc {text-wrap:balance}
+.reader .meta-grid > div {
+  display:grid;
+  grid-template-columns:6.4em minmax(0,1fr);
+  gap:.65em;
+  padding-block:.12em;
+}
+.reader .meta-grid dt {color:#604f44}
+#archive input::placeholder {color:#70635a;opacity:1}
+#archive .record b{line-height:1.22}
+#archive .mast em{line-height:1.15}
+#letters{font-weight:700}

@@ -49,7 +49,7 @@ export function renderHome({ projects }) {
   return `<main id="main"><div id="cover">
 <h1><img src="/assets/press/plate.webp" fetchpriority="high" alt="youjiali" width="1585" height="992"><canvas hidden aria-hidden="true"></canvas></h1>
 <header><strong><svg viewBox="0 0 54 35"><path d="M0 11 16 1H54L38 11ZM0 23 16 13H54L38 23ZM0 35 16 25H54L38 35Z"/></svg>Technical Press</strong><span>PAPER KERNEL　 /　 VOL. 05</span><nav><a href="/writing/">手记</a><a href="/about/">关于我 ↗</a></nav></header>
-<svg class="thread" viewBox="0 0 100 115" fill="none" stroke="#d62911" stroke-width=".13" aria-hidden="true">${mobileLines}</svg><div class="intro"><b>写 Go 的开发者。</b>研究数据库，也做一些小工具。<br><small>BACKEND ENGINEER</small></div>
+<svg class="thread" preserveAspectRatio="none" viewBox="0 0 100 115" fill="none" stroke="#d62911" stroke-width=".13" aria-hidden="true">${mobileLines}</svg><div class="intro"><b>写 Go 的开发者。</b>研究数据库，也做一些小工具。<br><small>BACKEND ENGINEER</small></div>
 <svg class="leaders" viewBox="0 0 1586 992" preserveAspectRatio="none" aria-hidden="true">
 <path stroke="currentColor" stroke-width="2.5" fill="none" d="M622 810l56-58h32M1167 626l38-43h31M1087 940l37-49h25"/>
 <g fill="currentColor"><circle cx="622" cy="810" r="6"/><circle cx="1167" cy="626" r="6"/><circle cx="1087" cy="940" r="6"/></g>
@@ -68,10 +68,23 @@ ${featured}
 </div>
 <div class="records">${records}
 <div class="empty" hidden>没有匹配的项目。<button>清除筛选</button></div></div>
-<div class="tail"><nav aria-label="更多链接"><a href="/projects/">全部项目</a><a href="/resume/">简历</a><a href="${esc(site.github)}">GitHub ↗</a><a href="mailto:${esc(site.email)}">Email</a><a href="/rss.xml">RSS</a></nav><a href="#cover">返回封面 ↑</a></div>
+<div class="tail"><nav aria-label="更多链接"><a href="/projects/">全部项目</a><a href="/resume/">简历</a><a href="${esc(site.github)}">GitHub ↗</a><a href="mailto:${esc(site.email)}">Email</a><a href="/rss.xml">RSS</a></nav><a href="#main">返回封面 ↑</a><a href="#end">末页 ↓</a></div>
 </section>
-</main>
+<section id="end" aria-label="末页">
+<div class="running"><span><b>04</b>　Technical Press　/　Vol. 05</span><span>COLOPHON　<b>YJL</b></span></div>
+<div class="endbody">
+<div><h2>保持联系<span>.</span></h2><p>写 Go，研究数据库，也做一些小工具。</p></div>
+<nav><a href="mailto:${esc(site.email)}">${esc(site.email)} ↗</a><a href="${esc(site.github)}">GitHub ↗</a><a href="/about/">关于我 ↗</a></nav>
+</div>
+<div class="rim"><a href="#archive">↑ 项目档案</a><span>继续下滚　↓</span><a href="#main">返回封面 ↑</a></div>
+<svg id="signature" viewBox="0 0 1200 500" preserveAspectRatio="none" aria-hidden="true">
+<g stroke="#cb220e" fill="none" id="threads"></g>
+<g id="letters" font-family="Times New Roman,serif" font-size="418" font-weight="bold" font-style="italic" fill="#15100c"></g>
+</svg>
+</section>
+</main><canvas id="curl" hidden aria-hidden="true"></canvas>
 <dialog aria-label="阅读"><button aria-label="关闭">×</button><div class="reader"></div></dialog>
 <script defer src="/assets/press/twgl.min.js"></script>
-<script defer src="/assets/press/press.js?v=3"></script>`;
+<script defer src="/assets/press/press.js?v=5"></script>
+<script defer src="/assets/press/calendar.js?v=5"></script>`;
 }
