@@ -83,17 +83,30 @@ function initCurl(){
  }
  mesh=twgl.createBufferInfoFromArrays(gl,{p:{numComponents:2,data:vertices}})
 }
-// SVG image snapshots cannot load external styles or fonts. Read only our
-// same-origin sheets once and reuse their embedded font data on each turn.
-const snapshotCSS = [...document.querySelectorAll('link[rel="stylesheet"][href^="/assets/press/"]')]
-  .flatMap(link => Array.from(link.sheet?.cssRules ?? [], rule => rule.cssText))
-  .join('\n')
+// The SVG is rasterized at device resolution. Resolve breakpoints and viewport
+// lengths against the live page, before the viewBox scales it for the GPU.
+const sheetsCSS = [...document.querySelectorAll('link[rel="stylesheet"][href^="/assets/press/"]')]
+  .map(link => link.sheet)
+  .filter(Boolean)
+function pageStyles(w,h){
+  function rules(list){
+    return Array.from(list, rule => {
+      if(rule instanceof CSSMediaRule)
+        return matchMedia(rule.conditionText).matches ? rules(rule.cssRules) : ''
+      if(!(rule instanceof CSSStyleRule))return rule.cssText
+      return rule.cssText.replace(/([\d.]+)s?v([wh])\b/g, (_,value,axis) =>
+        (Number(value) * (axis==='w' ? w : h) / 100) + 'px')
+    }).join('\n')
+  }
+  return sheetsCSS.map(sheet=>rules(sheet.cssRules)).join('\n')
+}
+let snapshotCSS
 const snapshots=new Map()
 let partialCover=false
 let stock
 async function capture(n,includeWriting){
  const node=sheets[n],w=innerWidth,h=innerHeight
- const ratio=Math.min(devicePixelRatio,1.75,2400/Math.max(w,h))
+ const ratio=Math.min(devicePixelRatio,2,2400/Math.max(w,h),Math.sqrt(3000000/(w*h)))
  const clone=node.cloneNode(true)
  const writing=includeWriting&&n===0&&document.getElementById('writing')
  if(n===0)partialCover=!!writing
@@ -105,6 +118,7 @@ async function capture(n,includeWriting){
  if(n===2)clone.querySelector('#signature').innerHTML=restingInk
  clone.removeAttribute('inert')
  clone.style.cssText='visibility:visible;inset:0;width:100%;height:100%;position:absolute;'
+ clone.style.background=getComputedStyle(node).background
  clone.querySelectorAll('canvas').forEach(el=>el.remove())
  clone.querySelectorAll('input').forEach(el=>el.setAttribute('value',node.querySelector('input').value))
  const r=clone.querySelector('.records')
@@ -113,9 +127,18 @@ async function capture(n,includeWriting){
   inner.append(...r.childNodes);inner.style.transform='translateY(-'+list.scrollTop+'px)';r.append(inner)
  }
  const wrap=document.createElement('div')
- wrap.id='main';wrap.style.setProperty('--grain',document.body.style.getPropertyValue('--grain'))
+ wrap.id='main'
  const style=document.createElement('style')
- style.textContent=snapshotCSS+' #main{position:relative;width:100%;height:100%} #main *{animation:none!important;transition:none!important} #main #archive{min-height:0}'
+ snapshotCSS??=pageStyles(w,h)
+ style.textContent=snapshotCSS+`
+   #main{position:relative;width:100%;height:100%}
+   #main *{animation:none!important;transition:none!important}
+   #main #archive{min-height:0}
+   #main .records{scrollbar-width:none}
+   /* SVG foreignObject can omit text painted with background-clip:text. */
+   #archive .mast em,#archive .record b{
+     background:none;-webkit-text-fill-color:currentColor;mix-blend-mode:normal
+   }`
  wrap.append(style,clone)
  const xml=new XMLSerializer().serializeToString(wrap)
  const markup='<svg xmlns="http://www.w3.org/2000/svg" width="'+Math.round(w*ratio)+'" height="'+Math.round(h*ratio)+'" viewBox="0 0 '+w+' '+h+'"><foreignObject width="100%" height="100%">'+xml+'</foreignObject></svg>'
@@ -262,13 +285,18 @@ function pull(amount,hold=false){
  run()
 }
 let wheelStop=0,scrollRefresh
+// Never show a stale filter, scroll position or light label during a turn.
+function refreshArchive(){
+ snapshots.delete(1)
+ clearTimeout(scrollRefresh)
+ scrollRefresh=setTimeout(()=>cache(1),60)
+}
 function drive(delta,touch=false){
  if(!delta||returnHome)return
  if(page===1&&pos===1&&goal===1){
   const max=list.scrollHeight-list.clientHeight
   if((delta>0&&list.scrollTop<max-1)||(delta<0&&list.scrollTop>1)){
    list.scrollTop+=delta
-   clearTimeout(scrollRefresh);scrollRefresh=setTimeout(()=>cache(1),60)
    return
   }
  }
@@ -329,14 +357,22 @@ main.addEventListener('click',e=>{
  e.preventDefault();go(a.hash==='#main'?0:a.hash==='#archive'?1:2)
 })
 function reset(){
+ snapshotCSS=null
  snapshots.clear()
  if(motion.matches)return
  cache(0);cache(1);cache(2)
 }
 let timer
-window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(reset,100)})
-spread.addEventListener('input',()=>{clearTimeout(scrollRefresh);scrollRefresh=setTimeout(()=>cache(1),100)})
-spread.addEventListener('click',e=>{if(e.target.closest('button'))cache(1)})
+window.addEventListener('resize',()=>{
+ snapshotCSS=null
+ snapshots.clear()
+ clearTimeout(timer)
+ timer=setTimeout(reset,100)
+})
+button.addEventListener('click',()=>cache(0))
+spread.addEventListener('input',refreshArchive)
+list.addEventListener('scroll',refreshArchive,{passive:true})
+spread.addEventListener('click',e=>{if(e.target.closest('button'))refreshArchive()})
 motion.addEventListener('change',reset)
 document.documentElement.classList.add('calendar')
 if(location.hash==='#archive'||location.hash==='#end'){

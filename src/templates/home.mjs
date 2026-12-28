@@ -86,5 +86,5 @@ ${featured}
 <dialog aria-label="阅读"><button aria-label="关闭">×</button><div class="reader"></div></dialog>
 <script defer src="/assets/press/twgl.min.js"></script>
 <script defer src="/assets/press/press.js?v=5"></script>
-<script defer src="/assets/press/calendar.js?v=5"></script>`;
+<script defer src="/assets/press/calendar.js?v=6"></script>`;
 }
